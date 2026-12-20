@@ -7,10 +7,22 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class GameFieldTest {
+
     @Test
-    public void treeBlocksOnlyItsOwnCell() {
-        GameField field = new GameField(new Tree(4, 2));
-        assertFalse(field.isFree(new GridPoint2(4, 2)));
-        assertTrue(field.isFree(new GridPoint2(4, 3)));
+    public void emptyFieldHasFreeCells() {
+        GameField field = new GameField();
+
+        assertTrue(field.isFree(new GridPoint2(1, 3)));
+    }
+
+    @Test
+    public void fieldChecksEveryObstacle() {
+        Tree tree = new Tree(1, 3);
+        Obstacle wall = cell -> cell.x == 4 && cell.y == 3;
+        GameField field = new GameField(tree, wall);
+
+        assertFalse(field.isFree(new GridPoint2(1, 3)));
+        assertFalse(field.isFree(new GridPoint2(4, 3)));
+        assertTrue(field.isFree(new GridPoint2(2, 3)));
     }
 }

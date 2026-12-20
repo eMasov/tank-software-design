@@ -3,17 +3,19 @@ package ru.mipt.bit.platformer;
 import com.badlogic.gdx.math.GridPoint2;
 
 public final class GameField {
-    private final Tree tree;
+    private final Obstacle[] obstacles;
 
-    public GameField(Tree tree) {
-        this.tree = tree;
+    public GameField(Obstacle... obstacles) {
+        this.obstacles = obstacles.clone();
     }
 
     public boolean isFree(GridPoint2 cell) {
-        return !tree.occupies(cell);
-    }
+        for (Obstacle obstacle : obstacles) {
+            if (obstacle.occupies(cell)) {
+                return false;
+            }
+        }
 
-    public Tree getTree() {
-        return tree;
+        return true;
     }
 }

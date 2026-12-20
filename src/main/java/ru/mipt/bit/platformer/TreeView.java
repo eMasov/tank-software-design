@@ -5,13 +5,12 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.utils.Disposable;
 
 import static ru.mipt.bit.platformer.util.GdxGameUtils.createBoundingRectangle;
 import static ru.mipt.bit.platformer.util.GdxGameUtils.drawTextureRegionUnscaled;
 import static ru.mipt.bit.platformer.util.GdxGameUtils.moveRectangleAtTileCenter;
 
-public final class TreeView implements Disposable {
+public final class TreeView implements ObstacleView {
     private final Texture texture;
     private final TextureRegion image;
     private final Rectangle bounds;
@@ -23,6 +22,7 @@ public final class TreeView implements Disposable {
         moveRectangleAtTileCenter(ground, bounds, tree.getPosition());
     }
 
+    @Override
     public void draw(Batch batch) {
         drawTextureRegionUnscaled(batch, image, bounds, 0f);
     }
