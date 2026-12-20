@@ -16,26 +16,35 @@ public final class TankGame extends ApplicationAdapter {
 
     @Override
     public void create() {
-        GameField field = new GameField(new Tree(1, 3));
-        tank = new Tank(1, 1);
-        input = new KeyboardHandler(Gdx.input::isKeyPressed, Gdx.input::isKeyJustPressed);
-        input.bindMovement(direction -> tank.tryMove(direction, field));
+        Tree tree = new Tree(1, 3);
+        GameField field = new GameField(tree);
+        tank = new Tank(1, 1, 0.4f);
+
+        input = new KeyboardHandler(
+                Gdx.input::isKeyPressed,
+                Gdx.input::isKeyJustPressed
+        );
+        input.bindMovement(direction -> tank.tryMove(direction, field::isFree));
 
         batch = new SpriteBatch();
-        fieldView = new GameFieldView(field, batch);
+        fieldView = new GameFieldView(batch);
+        fieldView.addObstacleView(new TreeView(tree, fieldView.getGroundLayer()));
         tankView = new TankView(fieldView.getTileMovement());
     }
 
     @Override
     public void render() {
         input.poll();
+
         Gdx.gl.glClearColor(0f, 0f, 0.2f, 1f);
         Gdx.gl.glClear(GL_COLOR_BUFFER_BIT);
         fieldView.drawGround();
+
         batch.begin();
         tankView.draw(batch, tank);
         fieldView.drawObstacles(batch);
         batch.end();
+
         tank.update(Gdx.graphics.getDeltaTime());
     }
 
