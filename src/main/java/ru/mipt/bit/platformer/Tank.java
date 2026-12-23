@@ -7,7 +7,7 @@ import java.util.function.Predicate;
 import static com.badlogic.gdx.math.MathUtils.clamp;
 import static com.badlogic.gdx.math.MathUtils.isEqual;
 
-public final class Tank {
+public final class Tank implements Obstacle {
     private final float stepDurationSeconds;
     private final GridPoint2 position;
     private final GridPoint2 destination;
@@ -28,7 +28,7 @@ public final class Tank {
     }
 
     public void tryMove(Direction direction, Predicate<GridPoint2> isCellFree) {
-        if (movementProgress < 1f) {
+        if (isMoving()) {
             return;
         }
 
@@ -50,6 +50,15 @@ public final class Tank {
             movementProgress = 1f;
             position.set(destination);
         }
+    }
+
+    public boolean isMoving() {
+        return movementProgress < 1f;
+    }
+
+    @Override
+    public boolean occupies(GridPoint2 cell) {
+        return position.equals(cell) || destination.equals(cell);
     }
 
     public GridPoint2 getPosition() {

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntPredicate;
 
-public final class KeyboardHandler {
+public final class KeyboardHandler implements TankController {
     private final IntPredicate held;
     private final IntPredicate justPressed;
     private final List<Runnable> bindings = new ArrayList<>();
@@ -44,6 +44,7 @@ public final class KeyboardHandler {
         });
     }
 
+    @Override
     public void poll() {
         for (Runnable binding : bindings) {
             binding.run();
