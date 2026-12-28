@@ -14,6 +14,12 @@ import java.util.Set;
 import static org.junit.Assert.*;
 
 public class TankSimulationTest {
+    private final Random chooseFirst = new Random() {
+        @Override
+        public int nextInt(int bound) {
+            return 0;
+        }
+    };
     private final Set<Integer> held = new HashSet<>();
     private final KeyboardHandler keyboard = new KeyboardHandler(held::contains, key -> false);
 
@@ -38,7 +44,7 @@ public class TankSimulationTest {
     @Test
     public void playerUsesKeysAndBotsMoveWithoutInput() {
         LevelLayout layout = new LevelLayout(8, 8, new GridPoint2(0, 0), Collections.emptyList());
-        TankSimulation game = new TankSimulation(layout, 1, 0.4f, keyboard, new Random(2));
+        TankSimulation game = new TankSimulation(layout, 1, 0.4f, keyboard, chooseFirst);
         Tank player = game.getPlayer();
         Tank bot = game.getTanks().get(1);
         GridPoint2 before = bot.getPosition();
@@ -56,12 +62,6 @@ public class TankSimulationTest {
     @Test
     public void playerAndBotThatTargetTheSameCellCannotOverlap() {
         LevelLayout layout = new LevelLayout(3, 1, new GridPoint2(0, 0), Collections.emptyList());
-        Random chooseFirst = new Random() {
-            @Override
-            public int nextInt(int bound) {
-                return 0;
-            }
-        };
         TankSimulation game = new TankSimulation(layout, 1, 0.4f, keyboard, chooseFirst);
         Tank bot = game.getTanks().get(1);
         assertEquals(new GridPoint2(2, 0), bot.getPosition());

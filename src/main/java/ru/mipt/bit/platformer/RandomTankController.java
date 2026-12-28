@@ -9,6 +9,9 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public final class RandomTankController implements TankController {
+    private static final float SHOT_PAUSE_SECONDS = 0.4f;
+    private final Runnable requestShot;
+    private float pause;
     private final Tank tank;
     private final Predicate<GridPoint2> isFree;
     private final Random random;
@@ -16,6 +19,12 @@ public final class RandomTankController implements TankController {
 
     public RandomTankController(Tank tank, Predicate<GridPoint2> isFree, Random random,
                                 Consumer<Direction> requestMove) {
+        this(tank, isFree, random, requestMove, null);
+    }
+
+    public RandomTankController(Tank tank, Predicate<GridPoint2> isFree, Random random,
+                                Consumer<Direction> requestMove, Runnable requestShot) {
+        this.requestShot = requestShot;
         this.tank = tank;
         this.isFree = isFree;
         this.random = random;
@@ -23,8 +32,13 @@ public final class RandomTankController implements TankController {
     }
 
     @Override
+    public void update(float deltaTime) {
+        pause = Math.max(0f, pause - deltaTime);
+    }
+
+    @Override
     public void poll() {
-        if (tank.isMoving()) {
+        if (tank.isDestroyed() || tank.isMoving() || pause > 0f) {
             return;
         }
 
@@ -35,7 +49,10 @@ public final class RandomTankController implements TankController {
                 available.add(direction);
             }
         }
-        if (!available.isEmpty()) {
+        if (requestShot != null && (available.isEmpty() || random.nextInt(4) == 3)) {
+            requestShot.run();
+            pause = SHOT_PAUSE_SECONDS;
+        } else if (!available.isEmpty()) {
             requestMove.accept(available.get(random.nextInt(available.size())));
         }
     }

@@ -1,20 +1,23 @@
 package ru.mipt.bit.platformer;
 
+import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.math.GridPoint2;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
 
 public final class TankSimulation {
+    private static final int SHOT_DAMAGE = 1;
     private final List<Tree> trees = new ArrayList<>();
-    private final List<Tank> tanks = new ArrayList<>();
-    private final List<TankController> controllers = new ArrayList<>();
+    private final Map<Tank, TankController> controllers = new LinkedHashMap<>();
     private final Queue<Runnable> commands = new ArrayDeque<>();
     private final GameField field;
     private final Tank player;
@@ -32,6 +35,7 @@ public final class TankSimulation {
 
         GridPoint2 start = layout.getPlayerStart();
         player = new Tank(start.x, start.y, stepDurationSeconds);
+        List<Tank> tanks = new ArrayList<>();
         tanks.add(player);
 
         Set<GridPoint2> taken = new HashSet<>(treeCells);
@@ -57,11 +61,12 @@ public final class TankSimulation {
                 obstacles.toArray(new Obstacle[0]));
 
         keyboard.bindMovement(direction -> requestMove(player, direction));
-        controllers.add(keyboard);
+        keyboard.onPress(() -> requestShot(player), Keys.SPACE);
+        controllers.put(player, keyboard);
         for (Tank tank : tanks) {
             if (tank != player) {
-                controllers.add(new RandomTankController(tank, field::isFree, random,
-                        direction -> requestMove(tank, direction)));
+                controllers.put(tank, new RandomTankController(tank, field::isFree, random,
+                        direction -> requestMove(tank, direction), () -> requestShot(tank)));
             }
         }
     }
@@ -70,20 +75,38 @@ public final class TankSimulation {
         commands.add(new MoveCommand(tank, direction, field::isFree));
     }
 
-    public void handleControls() {
-        for (TankController controller : controllers) {
-            controller.poll();
+    public void requestShot(Tank tank) {
+        if (controllers.containsKey(tank) && !tank.isDestroyed()) {
+            commands.add(new ShootCommand(tank, SHOT_DAMAGE, field::addBullet));
         }
-        // Earlier commands reserve their cells before the next request is checked.
+    }
+
+    public void collectCommands() {
+        controllers.keySet().removeIf(Tank::isDestroyed);
+        controllers.values().forEach(TankController::poll);
+    }
+
+    public void executeCommands() {
         while (!commands.isEmpty()) {
             commands.remove().run();
         }
     }
 
+    public void handleControls() {
+        collectCommands();
+        executeCommands();
+    }
+
     public void update(float deltaTime) {
-        for (Tank tank : tanks) {
-            tank.update(deltaTime);
+        field.update(deltaTime);
+        controllers.keySet().removeIf(Tank::isDestroyed);
+        for (TankController controller : controllers.values()) {
+            controller.update(deltaTime);
         }
+    }
+
+    public GameField getField() {
+        return field;
     }
 
     public Tank getPlayer() {
@@ -91,7 +114,7 @@ public final class TankSimulation {
     }
 
     public List<Tank> getTanks() {
-        return Collections.unmodifiableList(tanks);
+        return field.getTanks();
     }
 
     public List<Tree> getTrees() {

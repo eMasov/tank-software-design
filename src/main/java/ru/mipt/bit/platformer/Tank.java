@@ -2,6 +2,7 @@ package ru.mipt.bit.platformer;
 
 import com.badlogic.gdx.math.GridPoint2;
 
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import static com.badlogic.gdx.math.MathUtils.clamp;
@@ -12,10 +13,19 @@ public final class Tank implements Obstacle {
     private final GridPoint2 position;
     private final GridPoint2 destination;
 
+    private int health;
     private Direction facing = Direction.RIGHT;
     private float movementProgress = 1f;
 
     public Tank(int x, int y, float stepDurationSeconds) {
+        this(x, y, stepDurationSeconds, 2);
+    }
+
+    public Tank(int x, int y, float stepDurationSeconds, int health) {
+        if (health < 0) {
+            throw new IllegalArgumentException("Starting health must be non-negative");
+        }
+        this.health = health;
         if (!Float.isFinite(stepDurationSeconds) || stepDurationSeconds <= 0f) {
             throw new IllegalArgumentException(
                     "Step duration must be a positive finite number of seconds"
@@ -28,7 +38,7 @@ public final class Tank implements Obstacle {
     }
 
     public void tryMove(Direction direction, Predicate<GridPoint2> isCellFree) {
-        if (isMoving()) {
+        if (isDestroyed() || isMoving()) {
             return;
         }
 
@@ -39,6 +49,26 @@ public final class Tank implements Obstacle {
             destination.set(next);
             movementProgress = 0f;
         }
+    }
+
+    public void shoot(int damage, Consumer<Bullet> register) {
+        if (!isDestroyed()) {
+            register.accept(new Bullet(this, damage));
+        }
+    }
+
+    void takeHit(Bullet bullet) {
+        if (!isDestroyed()) {
+            health -= bullet.getDamage();
+        }
+    }
+
+    public int getHealth() {
+        return health;
+    }
+
+    public boolean isDestroyed() {
+        return health < 0;
     }
 
     public void update(float deltaTime) {
