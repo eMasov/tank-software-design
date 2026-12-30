@@ -9,10 +9,10 @@ import java.util.List;
 import static org.junit.Assert.*;
 
 public class ShootingTest {
-    private final Tank shooter = new Tank(0, 0, 0.4f);
+    private final Tank shooter = new Tank(0, 0, 0.4f, 2);
 
     private Tank facingLeft(int x) {
-        Tank tank = new Tank(x, 0, 0.4f);
+        Tank tank = new Tank(x, 0, 0.4f, 2);
         tank.tryMove(Direction.LEFT, cell -> false);
         return tank;
     }
@@ -56,7 +56,7 @@ public class ShootingTest {
 
     @Test
     public void longFrameCannotSkipTreeOrDamageTankBehindIt() {
-        Tank target = new Tank(5, 0, 0.4f);
+        Tank target = new Tank(5, 0, 0.4f, 2);
         GameField field = new GameField(8, 1, shooter, new Tree(3, 0), target);
         shooter.shoot(10, field::addBullet);
         field.update(1f);
@@ -111,7 +111,7 @@ public class ShootingTest {
 
     @Test
     public void movingIntoAnExistingBulletConsumesItOnce() {
-        Tank target = new Tank(2, 0, 0.4f);
+        Tank target = new Tank(2, 0, 0.4f, 2);
         GameField field = new GameField(5, 1, shooter, target);
         shooter.shoot(1, field::addBullet);
         target.tryMove(Direction.LEFT, field::isFree);
@@ -122,7 +122,7 @@ public class ShootingTest {
 
     @Test
     public void deathFreesBothReservedCells() {
-        Tank target = new Tank(2, 0, 0.4f);
+        Tank target = new Tank(2, 0, 0.4f, 2);
         GameField field = new GameField(5, 1, shooter, target);
         target.tryMove(Direction.RIGHT, field::isFree);
         shooter.shoot(3, field::addBullet);

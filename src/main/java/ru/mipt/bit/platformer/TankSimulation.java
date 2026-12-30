@@ -15,7 +15,8 @@ import java.util.Random;
 import java.util.Set;
 
 public final class TankSimulation {
-    private static final int SHOT_DAMAGE = 1;
+    private static final int SHOT_DAMAGE = 50;
+    private final KeyboardHandler keyboard;
     private final List<Tree> trees = new ArrayList<>();
     private final Map<Tank, TankController> controllers = new LinkedHashMap<>();
     private final Queue<Runnable> commands = new ArrayDeque<>();
@@ -60,9 +61,9 @@ public final class TankSimulation {
         field = new GameField(layout.getWidth(), layout.getHeight(),
                 obstacles.toArray(new Obstacle[0]));
 
+        this.keyboard = keyboard;
         keyboard.bindMovement(direction -> requestMove(player, direction));
         keyboard.onPress(() -> requestShot(player), Keys.SPACE);
-        controllers.put(player, keyboard);
         for (Tank tank : tanks) {
             if (tank != player) {
                 controllers.put(tank, new RandomTankController(tank, field::isFree, random,
@@ -71,17 +72,25 @@ public final class TankSimulation {
         }
     }
 
+    public void bindKeyPress(int key, Runnable command) {
+        keyboard.onPress(() -> commands.add(command), key);
+    }
+
     private void requestMove(Tank tank, Direction direction) {
-        commands.add(new MoveCommand(tank, direction, field::isFree));
+        if (!tank.isDestroyed()) {
+            commands.add(new MoveCommand(tank, direction, field::isFree));
+        }
     }
 
     public void requestShot(Tank tank) {
-        if (controllers.containsKey(tank) && !tank.isDestroyed()) {
+        if ((tank == player || controllers.containsKey(tank)) && !tank.isDestroyed()) {
             commands.add(new ShootCommand(tank, SHOT_DAMAGE, field::addBullet));
         }
     }
 
     public void collectCommands() {
+        // Global shortcuts must still work when only bots are left.
+        keyboard.poll();
         controllers.keySet().removeIf(Tank::isDestroyed);
         controllers.values().forEach(TankController::poll);
     }

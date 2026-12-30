@@ -13,18 +13,20 @@ public final class Tank implements Obstacle {
     private final GridPoint2 position;
     private final GridPoint2 destination;
 
+    private final int maxHealth;
     private int health;
     private Direction facing = Direction.RIGHT;
     private float movementProgress = 1f;
 
     public Tank(int x, int y, float stepDurationSeconds) {
-        this(x, y, stepDurationSeconds, 2);
+        this(x, y, stepDurationSeconds, 100);
     }
 
     public Tank(int x, int y, float stepDurationSeconds, int health) {
         if (health < 0) {
             throw new IllegalArgumentException("Starting health must be non-negative");
         }
+        this.maxHealth = health;
         this.health = health;
         if (!Float.isFinite(stepDurationSeconds) || stepDurationSeconds <= 0f) {
             throw new IllegalArgumentException(
@@ -65,6 +67,10 @@ public final class Tank implements Obstacle {
 
     public int getHealth() {
         return health;
+    }
+
+    public float getHealthFraction() {
+        return maxHealth == 0 ? 0f : Math.max(health, 0) / (float) maxHealth;
     }
 
     public boolean isDestroyed() {

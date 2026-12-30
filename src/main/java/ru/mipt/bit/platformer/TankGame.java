@@ -2,6 +2,7 @@ package ru.mipt.bit.platformer;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
@@ -26,13 +27,20 @@ public final class TankGame extends ApplicationAdapter {
         KeyboardHandler keyboard = new KeyboardHandler(
                 Gdx.input::isKeyPressed, Gdx.input::isKeyJustPressed);
         simulation = new TankSimulation(layout, BOT_COUNT, 0.4f, keyboard, new Random());
+        ToggleHealthBarsCommand healthBars = new ToggleHealthBarsCommand();
+        simulation.bindKeyPress(Keys.L, healthBars);
         batch = new SpriteBatch();
         try {
-            fieldView = new GameFieldView(batch, simulation, layout);
+            fieldView = new GameFieldView(batch, simulation, layout, healthBars::isVisible);
         } catch (RuntimeException error) {
             batch.dispose();
             throw error;
         }
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        fieldView.resize(width, height);
     }
 
     @Override
