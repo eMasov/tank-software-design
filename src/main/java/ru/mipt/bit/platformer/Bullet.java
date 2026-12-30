@@ -2,6 +2,7 @@ package ru.mipt.bit.platformer;
 
 import com.badlogic.gdx.math.GridPoint2;
 
+/** Domain. Снаряд хранит направление, урон и положение между шагами. */
 public final class Bullet {
     public static final float STEP_SECONDS = 0.125f;
 

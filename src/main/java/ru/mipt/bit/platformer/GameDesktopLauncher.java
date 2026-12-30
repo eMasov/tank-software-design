@@ -5,6 +5,7 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 
 import java.util.Random;
 
+/** Infrastructure. Точка сборки приложения, выбирает источник уровня и запускает окно LWJGL. */
 public class GameDesktopLauncher {
     public static void main(String[] args) {
         LevelSource source = selectLevel(args);

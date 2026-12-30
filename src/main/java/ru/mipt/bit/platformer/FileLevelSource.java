@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Infrastructure. Адаптер выходного порта {@link LevelSource}, читает карту из ресурсов. */
 public final class FileLevelSource implements LevelSource {
     private final String resourcePath;
 

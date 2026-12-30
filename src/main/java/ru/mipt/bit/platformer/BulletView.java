@@ -7,6 +7,7 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.GridPoint2;
 import com.badlogic.gdx.utils.Disposable;
 
+/** Infrastructure. Часть графического адаптера, рисует снаряд средствами LibGDX. */
 final class BulletView implements Disposable {
     private static final int SIZE = 24;
     private final Texture texture;

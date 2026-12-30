@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/** Domain. Управляет объектами, занятостью клеток, столкновениями и событиями поля. */
 public final class GameField {
     private final int width;
     private final int height;

@@ -2,6 +2,7 @@ package ru.mipt.bit.platformer;
 
 import java.util.function.Consumer;
 
+/** Application. Команда выстрела передаёт созданный танком снаряд на поле. */
 public final class ShootCommand implements Runnable {
     private final Tank shooter;
     private final int damage;

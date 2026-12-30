@@ -2,6 +2,7 @@ package ru.mipt.bit.platformer;
 
 import com.badlogic.gdx.math.GridPoint2;
 
+/** Domain. Значение направления задаёт смещение клетки и угол поворота. */
 public enum Direction {
     UP(0, 1, 90f),
     LEFT(-1, 0, -180f),

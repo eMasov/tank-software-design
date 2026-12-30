@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 
 import java.util.function.BooleanSupplier;
 
+/** Infrastructure. Декоратор графического адаптера, добавляет полоску здоровья к изображению танка. */
 final class HealthBarDecorator implements TankRenderer {
     private static final int WIDTH = 76;
     private static final int HEIGHT = 8;

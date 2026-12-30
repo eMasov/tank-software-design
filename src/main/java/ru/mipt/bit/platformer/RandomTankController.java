@@ -8,6 +8,7 @@ import java.util.Random;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+/** Application. Стратегия бота выбирает допустимое действие и передаёт запрос симуляции. */
 public final class RandomTankController implements TankController {
     private static final float SHOT_PAUSE_SECONDS = 0.4f;
     private final Runnable requestShot;
@@ -49,7 +50,8 @@ public final class RandomTankController implements TankController {
                 available.add(direction);
             }
         }
-        if (requestShot != null && (available.isEmpty() || random.nextInt(4) == 3)) {
+        if (requestShot != null && tank.canShoot()
+                && (available.isEmpty() || random.nextInt(4) == 3)) {
             requestShot.run();
             pause = SHOT_PAUSE_SECONDS;
         } else if (!available.isEmpty()) {

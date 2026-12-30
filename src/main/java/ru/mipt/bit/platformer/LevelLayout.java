@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.GridPoint2;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Application. Данные уровня, которые возвращает порт {@link LevelSource} для создания партии. */
 public final class LevelLayout {
     private final int width;
     private final int height;
