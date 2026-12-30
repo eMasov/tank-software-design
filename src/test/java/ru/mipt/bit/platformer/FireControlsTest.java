@@ -59,12 +59,12 @@ public class FireControlsTest {
         KeyboardHandler input = new KeyboardHandler(key -> key == Keys.LEFT, key -> key == Keys.SPACE);
         TankSimulation game = new TankSimulation(layout, 1, 0.4f, input, new Random(4));
         Tank bot = game.getTanks().get(1);
-        bot.shoot(3, game.getField()::addBullet);
+        bot.shoot(101, game.getField()::addBullet);
         assertTrue(game.getPlayer().isDestroyed());
         game.handleControls();
         game.update(0.1f);
         assertEquals(Collections.singletonList(bot), game.getTanks());
         assertFalse(game.getPlayer().isMoving());
-        assertEquals(2, bot.getHealth());
+        assertEquals(100, bot.getHealth());
     }
 }
