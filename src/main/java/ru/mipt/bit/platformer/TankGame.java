@@ -10,10 +10,11 @@ import java.util.Random;
 
 import static com.badlogic.gdx.graphics.GL20.GL_COLOR_BUFFER_BIT;
 
+/** Infrastructure. Входной адаптер LibGDX связывает игровой цикл с портом {@link GameSession}. */
 public final class TankGame extends ApplicationAdapter {
     private static final int BOT_COUNT = 3;
     private final LevelSource source;
-    private TankSimulation simulation;
+    private GameSession session;
     private Batch batch;
     private GameFieldView fieldView;
 
@@ -26,9 +27,10 @@ public final class TankGame extends ApplicationAdapter {
         LevelLayout layout = source.load();
         KeyboardHandler keyboard = new KeyboardHandler(
                 Gdx.input::isKeyPressed, Gdx.input::isKeyJustPressed);
-        simulation = new TankSimulation(layout, BOT_COUNT, 0.4f, keyboard, new Random());
+        TankSimulation simulation = new TankSimulation(layout, BOT_COUNT, 0.4f, keyboard, new Random());
+        session = simulation;
         ToggleHealthBarsCommand healthBars = new ToggleHealthBarsCommand();
-        simulation.bindKeyPress(Keys.L, healthBars);
+        keyboard.onPress(() -> session.enqueue(healthBars), Keys.L);
         batch = new SpriteBatch();
         try {
             fieldView = new GameFieldView(batch, simulation, layout, healthBars::isVisible);
@@ -45,9 +47,7 @@ public final class TankGame extends ApplicationAdapter {
 
     @Override
     public void render() {
-        simulation.collectCommands();
-        simulation.executeCommands();
-        simulation.update(Gdx.graphics.getDeltaTime());
+        session.tick(Gdx.graphics.getDeltaTime());
 
         Gdx.gl.glClearColor(0f, 0f, 0.2f, 1f);
         Gdx.gl.glClear(GL_COLOR_BUFFER_BIT);

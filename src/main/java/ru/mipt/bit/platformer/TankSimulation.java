@@ -1,6 +1,5 @@
 package ru.mipt.bit.platformer;
 
-import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.math.GridPoint2;
 
 import java.util.ArrayDeque;
@@ -14,9 +13,10 @@ import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
 
-public final class TankSimulation {
+/** Application. Реализует входной порт {@link GameSession}, формирует команды и обновляет модель. */
+public final class TankSimulation implements GameSession {
     private static final int SHOT_DAMAGE = 50;
-    private final KeyboardHandler keyboard;
+    private final PlayerInput input;
     private final List<Tree> trees = new ArrayList<>();
     private final Map<Tank, TankController> controllers = new LinkedHashMap<>();
     private final Queue<Runnable> commands = new ArrayDeque<>();
@@ -24,7 +24,7 @@ public final class TankSimulation {
     private final Tank player;
 
     public TankSimulation(LevelLayout layout, int botCount, float stepDurationSeconds,
-                          KeyboardHandler keyboard, Random random) {
+                          PlayerInput input, Random random) {
         if (botCount < 0) {
             throw new IllegalArgumentException("Bot count must not be negative");
         }
@@ -61,9 +61,9 @@ public final class TankSimulation {
         field = new GameField(layout.getWidth(), layout.getHeight(),
                 obstacles.toArray(new Obstacle[0]));
 
-        this.keyboard = keyboard;
-        keyboard.bindMovement(direction -> requestMove(player, direction));
-        keyboard.onPress(() -> requestShot(player), Keys.SPACE);
+        this.input = input;
+        input.bindMovement(direction -> requestMove(player, direction));
+        input.bindShot(() -> requestShot(player));
         for (Tank tank : tanks) {
             if (tank != player) {
                 controllers.put(tank, new RandomTankController(tank, field::isFree, random,
@@ -72,25 +72,32 @@ public final class TankSimulation {
         }
     }
 
-    public void bindKeyPress(int key, Runnable command) {
-        keyboard.onPress(() -> commands.add(command), key);
+    @Override
+    public void enqueue(Runnable command) {
+        commands.add(command);
+    }
+
+    @Override
+    public void tick(float seconds) {
+        handleControls();
+        update(seconds);
     }
 
     private void requestMove(Tank tank, Direction direction) {
         if (!tank.isDestroyed()) {
-            commands.add(new MoveCommand(tank, direction, field::isFree));
+            enqueue(new MoveCommand(tank, direction, field::isFree));
         }
     }
 
     public void requestShot(Tank tank) {
-        if ((tank == player || controllers.containsKey(tank)) && !tank.isDestroyed()) {
-            commands.add(new ShootCommand(tank, SHOT_DAMAGE, field::addBullet));
+        if ((tank == player || controllers.containsKey(tank)) && tank.canShoot()) {
+            enqueue(new ShootCommand(tank, SHOT_DAMAGE, field::addBullet));
         }
     }
 
     public void collectCommands() {
         // Global shortcuts must still work when only bots are left.
-        keyboard.poll();
+        input.poll();
         controllers.keySet().removeIf(Tank::isDestroyed);
         controllers.values().forEach(TankController::poll);
     }

@@ -20,7 +20,7 @@ public class HealthBarsTest {
     private TankSimulation gameWithTwoTanks() {
         LevelLayout layout = new LevelLayout(2, 1, new GridPoint2(0, 0), Collections.emptyList());
         TankSimulation game = new TankSimulation(layout, 1, 0.4f, keyboard, new Random(7));
-        game.bindKeyPress(Keys.L, toggle);
+        keyboard.onPress(() -> game.enqueue(toggle), Keys.L);
         return game;
     }
 

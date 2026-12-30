@@ -17,6 +17,7 @@ import java.util.NoSuchElementException;
 
 import static com.badlogic.gdx.math.MathUtils.clamp;
 
+/** Infrastructure. Вспомогательные операции LibGDX для карты, текстур и экранных координат. */
 public final class GdxGameUtils {
 
     private GdxGameUtils() {

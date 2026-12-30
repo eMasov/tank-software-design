@@ -10,6 +10,7 @@ import static ru.mipt.bit.platformer.util.GdxGameUtils.createBoundingRectangle;
 import static ru.mipt.bit.platformer.util.GdxGameUtils.drawTextureRegionUnscaled;
 import static ru.mipt.bit.platformer.util.GdxGameUtils.moveRectangleAtTileCenter;
 
+/** Infrastructure. Часть графического адаптера, рисует дерево в клетке поля. */
 public final class TreeView implements ObstacleView {
     private final Texture texture;
     private final TextureRegion image;

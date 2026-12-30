@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/** Infrastructure. Адаптер выходного порта {@link LevelSource}, генерирует случайную карту. */
 public final class RandomLevelSource implements LevelSource {
     private final int width;
     private final int height;

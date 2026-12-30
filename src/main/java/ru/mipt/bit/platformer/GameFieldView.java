@@ -20,6 +20,7 @@ import java.util.function.BooleanSupplier;
 import static ru.mipt.bit.platformer.util.GdxGameUtils.createSingleLayerMapRenderer;
 import static ru.mipt.bit.platformer.util.GdxGameUtils.getSingleLayer;
 
+/** Infrastructure. Адаптер выходного порта {@link FieldListener}, синхронизирует графику с моделью. */
 public final class GameFieldView implements FieldListener, Disposable {
     private final TiledMap level;
     private final MapRenderer renderer;
